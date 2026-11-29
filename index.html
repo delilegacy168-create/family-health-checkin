@@ -68,6 +68,15 @@
     th { background: #edf3ee; }
     .good { color: #245c3e; font-weight: 800; }
     .other { color: #8c3d26; font-weight: 800; }
+    .family-settings { margin-top: 30px; border-top: 1px solid #d5e0d7; padding-top: 10px; }
+    .family-settings details { border: 0; padding: 0; margin: 0; }
+    .family-settings summary { display: inline-flex; align-items: center; padding: 10px 16px; border: 1px solid #91a99e; border-radius: 10px; color: #42586a; background: #fffefa; }
+    .family-settings summary::-webkit-details-marker { display: none; }
+    .family-settings summary::before { content: '▸'; margin-right: 8px; }
+    .family-settings details[open] summary::before { content: '▾'; }
+    .family-settings .card { margin-top: 12px; }
+    .connection-state { display: inline-block; margin: 8px 0 12px; font-weight: 750; color: #42586a; }
+    .connection-state.connected { color: #245c3e; }
     #bridge { display: none; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
@@ -184,9 +193,14 @@
           <div class="field"><label for="doctor-questions">回診時詢問醫師的問題</label><textarea id="doctor-questions" rows="5" readonly></textarea></div>
           <div class="actions"><button type="button" data-copy="doctor-questions">📋 複製回診問題</button></div>
         </div>
+      </section>
+    </main>
+    <footer class="family-settings" aria-label="家屬連線設定">
+      <p id="connection-state" class="connection-state" role="status" aria-live="polite"></p>
+      <p id="connection-hint" class="hint" hidden>尚未設定雲端連線。家屬可展開下方設定；目前資料僅保存在此裝置。</p>
+      <details id="family-settings">
+        <summary>⚙️ 家屬連線設定</summary>
         <div class="card">
-          <details>
-            <summary>⚙️ 連線與偏好設定</summary>
             <p class="hint">Token 與資料會保存在此瀏覽器；請勿使用共用裝置。清除設定後將回到本機模擬。</p>
             <form id="settings-form">
               <div class="field"><label for="web-url">Apps Script Web App 網址</label><input id="web-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
@@ -199,10 +213,9 @@
               </div>
               <div class="actions"><button type="submit" class="primary">儲存設定</button><button type="button" id="clear-settings">清除設定與本機快取</button></div>
             </form>
-          </details>
         </div>
-      </section>
-    </main>
+      </details>
+    </footer>
     <iframe id="bridge" title="雲端安全通訊橋接"></iframe>
   </div>
 </body>

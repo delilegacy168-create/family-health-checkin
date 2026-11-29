@@ -15,13 +15,14 @@ const emptyData = () => ({ bp: [], schedules: DEFAULT_SCHEDULES.map((row) => [..
 const state = {
   settings: { url: '', token: '', systolic: 130, diastolic: 80 },
   data: emptyData(), person: '爸爸', period: new Date().getHours() < 12 ? '早上' : '晚上',
-  connected: false, busy: false, editing: null
+  connected: false, connecting: false, busy: false, editing: null
 };
 const bridge = { nonce: '', source: null, origin: '', ready: null, pending: new Map() };
 
 function status(message, error = false) {
   $('status').textContent = message;
   $('status').classList.toggle('error', error);
+  $('status').hidden = !message;
 }
 
 function id() {
@@ -153,9 +154,11 @@ function storeCloudCache() {
   writeStorage(CACHE_KEY, { url: state.settings.url, data: state.data, savedAt: new Date().toISOString() });
 }
 
-async function refreshCloud() {
+async function refreshCloud(announce = false) {
   if (!isCloud() || state.busy) return;
   setBusy(true);
+  state.connecting = true;
+  renderMode();
   status('正在連線並讀取雲端資料……');
   try {
     if (!bridge.source) await connectBridge();
@@ -163,7 +166,7 @@ async function refreshCloud() {
     state.connected = true;
     try {
       storeCloudCache();
-      status('雲端資料已同步，本機保留唯讀快取。');
+      status(announce ? '雲端資料已更新，本機保留唯讀快取。' : '');
     } catch (error) {
       status(`雲端已連線，但無法儲存本機快取：${error.message}`, true);
     }
@@ -172,6 +175,7 @@ async function refreshCloud() {
     resetBridge();
     status(`雲端連線失敗：${error.message}。目前僅能檢視先前快取，請重新整理連線。`, true);
   } finally {
+    state.connecting = false;
     renderMode();
     setBusy(false);
   }
@@ -269,10 +273,16 @@ async function save(type, data) {
 }
 
 function renderMode() {
+  $('mode').hidden = state.connected && !state.connecting;
   $('mode').textContent = !isCloud()
     ? '本機模擬模式：僅供測試，資料不會上傳；打卡不代表實際服藥。'
-    : state.connected ? '雲端已連線：資料同步至 Google Sheets。'
+    : state.connecting ? '正在連線並讀取雲端資料，請稍候。'
+      : state.connected ? '雲端已連線：資料同步至 Google Sheets。'
       : '雲端未連線：目前僅顯示本機快取，無法新增或修改。';
+  $('connection-state').textContent = !isCloud() ? '⚪ 尚未設定雲端'
+    : state.connecting ? '🟠 正在連線' : state.connected ? '🟢 雲端已連線' : '🟠 雲端未連線';
+  $('connection-state').classList.toggle('connected', state.connected && !state.connecting);
+  $('connection-hint').hidden = isCloud();
 }
 
 function activeSchedules() {
@@ -672,8 +682,8 @@ $('clear-settings').addEventListener('click', () => {
   }
 });
 
-$('refresh').addEventListener('click', refreshCloud);
-$('refresh-meds').addEventListener('click', refreshCloud);
+$('refresh').addEventListener('click', () => refreshCloud(true));
+$('refresh-meds').addEventListener('click', () => refreshCloud(true));
 window.addEventListener('offline', () => {
   if (!isCloud()) return;
   state.connected = false;
