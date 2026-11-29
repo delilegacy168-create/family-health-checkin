@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>家人的健康小本子</title>
+  <style>
+    :root { font: 20px/1.6 system-ui, -apple-system, "Microsoft JhengHei", sans-serif; color: #172f49; background: #faf7ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .wrap { max-width: 1200px; margin: auto; padding: 24px 20px 70px; }
+    header { margin-bottom: 20px; }
+    h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; line-height: 1.2; }
+    h2 { font-size: 1.5rem; margin: 0 0 10px; }
+    h3 { font-size: 1.15rem; margin: 0 0 10px; }
+    p { margin: 0 0 12px; }
+    .eyebrow { color: #476254; font-size: 1rem; font-weight: 800; letter-spacing: .08em; }
+    .muted, .hint { color: #42586a; }
+    .hint { font-size: 1rem; }
+    nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    button, input, select, textarea { font: inherit; }
+    button { min-height: 56px; padding: 12px 18px; color: #172f49; background: #fff; border: 2px solid #24445a; border-radius: 12px; font-weight: 750; cursor: pointer; }
+    button:hover:not(:disabled) { background: #e8f0ee; }
+    button:disabled { opacity: .58; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 4px solid #be722f; outline-offset: 3px; }
+    .nav-button { text-align: left; background: #fffefa; border-color: #b6c8bd; }
+    .nav-button[aria-current="page"], .primary { background: #173c55; color: #fff; border-color: #173c55; }
+    .primary:hover:not(:disabled) { background: #285671; }
+    .status { padding: 14px 18px; margin-bottom: 18px; border-radius: 10px; background: #e8f0ee; overflow-wrap: anywhere; }
+    .status.error { background: #fff0e9; color: #7a291c; }
+    .mode { background: #fff1d2; border-left: 5px solid #a96223; padding: 14px 18px; margin-bottom: 18px; }
+    .card, .intro { background: #fffefa; border: 1px solid #d5e0d7; border-radius: 18px; padding: 24px; margin-bottom: 20px; }
+    .intro { background: #e9f1e7; }
+    .notice { background: #fff4e1; border-left: 5px solid #a96327; padding: 14px 18px; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; min-width: 0; }
+    .fields .field { margin-bottom: 0; }
+    .full { grid-column: 1 / -1; }
+    label, legend { font-weight: 750; }
+    input, select, textarea { width: 100%; min-height: 56px; padding: 10px 12px; border: 2px solid #90a9a0; border-radius: 10px; background: white; color: #172f49; }
+    textarea { min-height: 120px; resize: vertical; }
+    .number { font-size: 36px; font-weight: 750; }
+    .choices, .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 18px; }
+    .choices button, .actions button { flex: 1 1 180px; }
+    .person-choice { min-height: 84px; font-size: 1.35rem; }
+    .person-choice[aria-pressed="true"], .period-choice[aria-pressed="true"] { border-color: #173c55; box-shadow: inset 0 0 0 3px #173c55; }
+    .father { background: #e8f1f8; }
+    .mother { background: #f7e9eb; }
+    #health-panel.father-theme .intro { background: #e8f1f8; }
+    #health-panel.mother-theme .intro { background: #f7e9eb; }
+    .feedback { font-size: 36px; font-weight: 800; line-height: 1.35; }
+    fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+    legend { margin-bottom: 4px; }
+    .med-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .med-card { text-align: left; min-height: 120px; border-color: #b4c7bc; background: #fffefa; overflow-wrap: anywhere; }
+    .med-card strong, .med-card span { display: block; }
+    .med-card strong { font-size: 1.25rem; }
+    .med-card.done { background: #dcefdc; border-color: #3c7950; color: #173d29; }
+    .med-state { font-size: 36px; margin-top: 6px; }
+    details { border: 1px solid #c9d8cd; border-radius: 14px; padding: 16px; margin-top: 20px; }
+    summary { cursor: pointer; min-height: 56px; padding: 10px 0; font-weight: 800; }
+    .schedule-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #dbe5dc; padding: 12px 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 700px; }
+    th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #d9e3dc; overflow-wrap: anywhere; }
+    th { background: #edf3ee; }
+    .good { color: #245c3e; font-weight: 800; }
+    .other { color: #8c3d26; font-weight: 800; }
+    #bridge { display: none; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .wrap { padding: 20px 14px 50px; }
+      nav, .grid, .fields, .med-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .card, .intro { padding: 18px; }
+    }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">FAMILY HEALTH JOURNAL</p>
+      <h1>家人的健康小本子</h1>
+      <p class="muted">每天一點紀錄，讓關心更有依據。</p>
+    </header>
+    <nav aria-label="主要頁面">
+      <button type="button" class="nav-button" data-tab="health" aria-current="page">🩺 爸媽血壓與體重</button>
+      <button type="button" class="nav-button" data-tab="meds">💊 媽媽吃藥與生活打卡</button>
+      <button type="button" class="nav-button" data-tab="summary">📋 總表與 AI 回診摘要</button>
+    </nav>
+    <div id="mode" class="mode"></div>
+    <div id="status" class="status" role="status" aria-live="polite">正在準備資料……</div>
+    <main>
+      <section id="health-panel" class="father-theme" aria-labelledby="health-heading">
+        <div class="intro">
+          <h2 id="health-heading">記下血壓與體重</h2>
+          <p>請先確認是誰的紀錄，再選擇量測時段。</p>
+          <div class="choices" aria-label="記錄對象">
+            <button type="button" class="person-choice father" data-person="爸爸" aria-pressed="true">👨 爸爸</button>
+            <button type="button" class="person-choice mother" data-person="媽媽" aria-pressed="false">👩 媽媽（梅）</button>
+          </div>
+          <div class="choices" aria-label="量測時段">
+            <button type="button" class="period-choice" data-period="早上" aria-pressed="true">🌅 早上</button>
+            <button type="button" class="period-choice" data-period="晚上" aria-pressed="false">🌙 晚上</button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>新增血壓紀錄</h3>
+            <form id="bp-form">
+              <div class="fields">
+                <div class="field full"><label for="bp-date">量測日期</label><input id="bp-date" type="date" required></div>
+                <div class="field"><label for="systolic">收縮壓（mmHg）</label><input class="number" id="systolic" type="number" inputmode="numeric" min="1" max="300" step="1" required></div>
+                <div class="field"><label for="diastolic">舒張壓（mmHg）</label><input class="number" id="diastolic" type="number" inputmode="numeric" min="1" max="300" step="1" required></div>
+                <div class="field"><label for="pulse">脈搏（次／分）</label><input class="number" id="pulse" type="number" inputmode="numeric" min="1" max="300" step="1" required></div>
+                <div class="field"><label for="weight">本週體重（公斤，選填）</label><input class="number" id="weight" type="number" inputmode="decimal" min="1" max="500" step="0.1"></div>
+              </div>
+              <div class="actions"><button type="submit" class="primary" data-write>儲存血壓紀錄</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <h3>本次結果</h3>
+            <div id="bp-feedback" class="feedback" aria-live="polite">儲存後顯示</div>
+            <p class="notice">O 只表示兩項數值低於設定上限，不表示血壓正常；過低數值也可能顯示 O。有不適或疑問請聯絡醫療人員。</p>
+          </div>
+        </div>
+      </section>
+      <section id="meds-panel" aria-labelledby="meds-heading" hidden>
+        <div class="intro">
+          <h2 id="meds-heading">媽媽的吃藥與生活打卡</h2>
+          <p>按下卡片只表示有人打卡，不能證明已服藥。不同裝置可能尚未同步，服藥前請更新並核對實際情況；有疑問請詢問醫療人員，勿自行補服。</p>
+        </div>
+        <div class="card">
+          <div class="field"><label for="med-date">打卡日期</label><input id="med-date" type="date" required></div>
+          <h3>選定日期的藥單</h3>
+          <div class="actions"><button type="button" id="refresh-meds">更新最新打卡</button></div>
+          <div id="med-cards" class="med-grid"></div>
+          <h3 style="margin-top: 24px">生活日常</h3>
+          <button type="button" id="washhair" class="med-card" data-write>🚿 今天有洗頭</button>
+          <details>
+            <summary>⚙️ 調整藥單／劑量</summary>
+            <p class="hint">請依醫囑核對藥品與時間；停用不會刪除既有打卡。</p>
+            <div id="schedule-list"></div>
+            <h3 id="schedule-title" style="margin-top: 20px">新增藥物</h3>
+            <form id="schedule-form">
+              <div class="fields">
+                <div class="field"><label for="med-name">藥品品名</label><input id="med-name" maxlength="100" required></div>
+                <div class="field"><label for="med-period">服用時段</label><select id="med-period"><option>早上</option><option>中午</option><option>晚上</option><option>其他</option></select></div>
+                <div class="field"><label for="med-form">劑型</label><select id="med-form"><option>藥丸</option><option>藥水</option></select></div>
+                <div class="field"><label for="med-dose">數量或毫升數</label><input id="med-dose" maxlength="100" placeholder="例如半粒、5 cc"></div>
+                <div class="field"><label for="med-order">排序</label><input id="med-order" type="number" inputmode="numeric" min="0" max="9999" step="1" value="10" required></div>
+                <div class="field full"><label for="med-note">叮嚀備註</label><textarea id="med-note" maxlength="300"></textarea></div>
+              </div>
+              <div class="actions"><button type="submit" class="primary" data-write>儲存藥單</button><button type="button" id="cancel-edit">取消編輯</button></div>
+            </form>
+          </details>
+        </div>
+      </section>
+      <section id="summary-panel" aria-labelledby="summary-heading" hidden>
+        <div class="intro"><h2 id="summary-heading">總表與回診準備</h2><p>查看紀錄、設定連線，並準備與醫師討論的問題。</p></div>
+        <div class="actions"><button type="button" id="refresh">重新整理雲端資料</button></div>
+        <div class="card">
+          <h3>爸媽早晚血壓與 O／X</h3>
+          <p class="hint">顯示儲存當時的上限比較結果；O 不代表正常。</p>
+          <div class="table-wrap"><table><thead><tr><th>日期</th><th>時段</th><th>對象</th><th>血壓</th><th>脈搏</th><th>O／X</th></tr></thead><tbody id="bp-rows"></tbody></table></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>本週體重紀錄</h3><div id="weight-summary"></div></div>
+          <div class="card"><h3>媽媽服藥執行紀錄</h3><p class="hint">僅顯示已打卡紀錄，不能視為已實際服藥；藥名顯示目前設定，不保存當時劑量。</p><div id="med-history"></div></div>
+        </div>
+        <div class="card">
+          <h3>回診懶人包</h3>
+          <p class="notice">先在本機整理近 14 天紀錄。若同意使用雲端 AI，會將不含姓名、藥名、備註與精確日期的統計數量送往 Gemini；小樣本仍可能被識別。內容僅供生活紀錄參考，非醫療診斷。</p>
+          <div class="actions"><button type="button" id="generate-ai" class="primary">一鍵產生回診懶人包</button></div>
+          <div class="field"><label for="ai-result">血壓、體重與生活紀錄觀察</label><textarea id="ai-result" rows="10" readonly></textarea></div>
+          <p id="analysis-source" class="hint" role="status" aria-live="polite"></p>
+          <div class="field"><label for="doctor-summary">給醫師看的 30 秒重點數據摘要</label><textarea id="doctor-summary" rows="6" readonly></textarea></div>
+          <div class="actions"><button type="button" data-copy="doctor-summary">📋 複製醫師摘要</button></div>
+          <div class="field"><label for="line-summary">傳給家庭群組的 LINE 暖心週報</label><textarea id="line-summary" rows="5" readonly></textarea></div>
+          <div class="actions"><button type="button" data-copy="line-summary">📋 複製 LINE 週報</button></div>
+          <div class="field"><label for="doctor-questions">回診時詢問醫師的問題</label><textarea id="doctor-questions" rows="5" readonly></textarea></div>
+          <div class="actions"><button type="button" data-copy="doctor-questions">📋 複製回診問題</button></div>
+        </div>
+        <div class="card">
+          <details>
+            <summary>⚙️ 連線與偏好設定</summary>
+            <p class="hint">Token 與資料會保存在此瀏覽器；請勿使用共用裝置。清除設定後將回到本機模擬。</p>
+            <form id="settings-form">
+              <div class="field"><label for="web-url">Apps Script Web App 網址</label><input id="web-url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+              <div class="field"><label for="app-token">APP_TOKEN</label><input id="app-token" type="password" autocomplete="off"></div>
+              <h3>血壓目標上限（請依醫囑）</h3>
+              <p class="hint">收縮壓及舒張壓都「小於」設定值時顯示 O；修改只影響之後儲存的紀錄。</p>
+              <div class="fields">
+                <div class="field"><label for="target-sys">收縮壓上限</label><input id="target-sys" type="number" inputmode="numeric" min="1" max="300" step="1" required></div>
+                <div class="field"><label for="target-dia">舒張壓上限</label><input id="target-dia" type="number" inputmode="numeric" min="1" max="300" step="1" required></div>
+              </div>
+              <div class="actions"><button type="submit" class="primary">儲存設定</button><button type="button" id="clear-settings">清除設定與本機快取</button></div>
+            </form>
+          </details>
+        </div>
+      </section>
+    </main>
+    <iframe id="bridge" title="雲端安全通訊橋接"></iframe>
+  </div>
+</body>
+</html>
