@@ -38,7 +38,7 @@
 
 ## 設定 Apps Script
 
-1. 在試算表中選擇「擴充功能 → Apps Script」，將 `apps-script/Code.gs` 貼入編輯器並儲存。
+1. 在試算表中選擇「擴充功能 → Apps Script」，將本機保留的 `apps-script/Code.gs` 貼入編輯器並儲存。`apps-script/` 已列入 `.gitignore`，不會包含在未來的 Git 版本中；新下載或複製的專案不會有此檔案，請另外安全保管後端程式備份。
 2. 在 Apps Script 開啟「專案設定」→「指令碼屬性」，新增：
 
    | 屬性 | 值 |
@@ -58,8 +58,18 @@
 1. 本機可在專案資料夾執行 `python -m http.server 8000`，再開啟 `http://localhost:8000`。未設定 Web App 網址時為**獨立本機模擬模式**：可以測試介面，但資料不會上傳；回診懶人包以本機規則整理模擬資料，不會呼叫 AI。
 2. 發布前檢查欲上傳檔案和 Git 歷史沒有金鑰、Token 或真實健康資料。將專案推送至 GitHub 儲存庫。
 3. 在儲存庫 **Settings → Pages** 的 **Build and deployment** 選擇從分支部署，選擇分支與根目錄，儲存並等待發布。
-4. 以 Pages 的 HTTPS 網址開啟網頁，在「總表與 AI 回診摘要」→「⚙️ 連線與偏好設定」填入 Web App `/exec` 網址和 `APP_TOKEN`。切換至雲端不會上傳本機模擬資料。
+4. 以 Pages 的 HTTPS 網址開啟網頁，在頁面底部展開「⚙️ 家屬連線設定」，填入 Web App `/exec` 網址和與指令碼屬性相同的 `APP_TOKEN`，再按「儲存設定」。網址、Token 與偏好僅存於此瀏覽器的 `localStorage`，不會寫入前端程式或自動提交 Git；請勿使用共用裝置。切換至雲端不會上傳本機模擬資料。
 5. 雲端已設定但連線失敗時，只能檢視上次成功同步的唯讀快取，不能新增或修改；恢復連線後請重新整理。快取可能因瀏覽器清理而消失，且不能保證網頁本身離線可開啟。
+
+## 安全檢查清單與憑證更換
+
+- [ ] 確認 `GEMINI_API_KEY` 和 `APP_TOKEN` 只設定在 Apps Script 的「專案設定 → 指令碼屬性」。網頁端只在設定面板輸入 Web App 網址及 `APP_TOKEN`，不輸入 Gemini 金鑰。
+- [ ] 提交前檢查 `git status --short` 與 `git diff --cached`，確認沒有金鑰、Token、真實健康資料、`.env` 或本機備份。`.gitignore` 不是安全掃描工具，也不影響已追蹤的檔案；不要用 `git add -f` 強制加入被忽略的敏感檔案。
+- [ ] 確認根目錄的 `/spec/`、`/docs/` 和 `/apps-script/` 不再被追蹤。只有在資料夾確實已被追蹤時，才對該資料夾執行 `git rm -r --cached -- apps-script`；`--cached` 只移除目前 Git 索引，保留執行機器上的實體檔案。`spec` 或 `docs` 若日後已被追蹤，也要分別以相同方式處理；不存在或未追蹤的路徑不應放入同一條命令。
+- [ ] 若 Gemini 金鑰曾被推送到公開 GitHub，立即到 Google AI Studio 或 Google Cloud 撤銷或刪除舊金鑰，產生新金鑰，更新 Apps Script 指令碼屬性並檢查使用紀錄及費用。
+- [ ] 若 `APP_TOKEN` 洩漏，立即產生新的長且隨機的 Token，更新 Apps Script 指令碼屬性與每個授權裝置的網頁設定，並檢查試算表紀錄是否遭到未授權變更。
+
+**移除 Git 索引或加入 `.gitignore` 不會刪除已公開的歷史紀錄、複本或快取，也不會撤銷憑證。**先撤銷並更換已洩漏的憑證，再依需要處理歷史或聯絡 GitHub 支援；不要以為刪除目前檔案即可解除外洩。其他使用者拉取包含檔案刪除的提交時，可能會從其工作目錄移除該檔案，應先備份。
 
 ## 使用方式
 
